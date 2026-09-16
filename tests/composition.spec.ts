@@ -5,6 +5,7 @@ import SessionStore, { SessionId } from '@deepseek-ai/dsh-session';
 import AgentRegistry from '@deepseek-ai/dsh-agent';
 import ToolRuntime from '@deepseek-ai/dsh-tools';
 import AgentLoop from '@deepseek-ai/dsh-agent-loop';
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection';
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt';
 import * as smallModelGuidance from '../src/index.js';
 import { BASELINE_TEXT } from '../src/config.js';
@@ -30,6 +31,7 @@ async function boot(adapter: ScriptedAdapter): Promise<Context> {
   const ctx = new Context();
   await ctx.plugin(LlmRuntime);
   await ctx.plugin(SessionStore);
+  await ctx.plugin(SessionProjectionRegistry);
   await ctx.plugin(SystemPrompt);
   await ctx.plugin(AgentRegistry);
   await ctx.plugin(ToolRuntime);
@@ -45,7 +47,7 @@ describe('small-model-guidance composition', () => {
     const ctx = await boot(adapter);
     try {
       const agentLoop = ctx.get('agentLoop') as InstanceType<typeof AgentLoop>;
-      const agent = agentLoop.create(SessionId('smg-tracer'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
+      const agent = await agentLoop.create(SessionId('smg-tracer'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
 
       agent.followup(createUserMessage({ content: [{ type: 'text', text: 'turn one' }], source: { kind: 'user' } }));
       await agent.whenIdle();
@@ -69,7 +71,7 @@ describe('small-model-guidance composition', () => {
     const ctx = await boot(adapter);
     try {
       const agentLoop = ctx.get('agentLoop') as InstanceType<typeof AgentLoop>;
-      const agent = agentLoop.create(SessionId('smg-other'), { provider: 'mock', model: 'deepseek-chat' }, { cwd: process.cwd() });
+      const agent = await agentLoop.create(SessionId('smg-other'), { provider: 'mock', model: 'deepseek-chat' }, { cwd: process.cwd() });
 
       agent.followup(createUserMessage({ content: [{ type: 'text', text: 'hello' }], source: { kind: 'user' } }));
       await agent.whenIdle();
@@ -87,6 +89,7 @@ describe('small-model-guidance composition', () => {
     const ctx = new Context();
     await ctx.plugin(LlmRuntime);
     await ctx.plugin(SessionStore);
+    await ctx.plugin(SessionProjectionRegistry);
     await ctx.plugin(SystemPrompt);
     await ctx.plugin(AgentRegistry);
     await ctx.plugin(ToolRuntime);
@@ -100,7 +103,7 @@ describe('small-model-guidance composition', () => {
     ctx.llm.registerAdapter(['mock'], adapter);
     try {
       const agentLoop = ctx.get('agentLoop') as InstanceType<typeof AgentLoop>;
-      const agent = agentLoop.create(SessionId('smg-switch'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
+      const agent = await agentLoop.create(SessionId('smg-switch'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
 
       const run = async (text: string): Promise<void> => {
         agent.followup(createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } }));
@@ -131,6 +134,7 @@ describe('small-model-guidance composition', () => {
     const ctx = new Context();
     await ctx.plugin(LlmRuntime);
     await ctx.plugin(SessionStore);
+    await ctx.plugin(SessionProjectionRegistry);
     await ctx.plugin(SystemPrompt);
     await ctx.plugin(AgentRegistry);
     await ctx.plugin(ToolRuntime);
@@ -145,7 +149,7 @@ describe('small-model-guidance composition', () => {
     ctx.llm.registerAdapter(['mock'], adapter);
     try {
       const agentLoop = ctx.get('agentLoop') as InstanceType<typeof AgentLoop>;
-      const agent = agentLoop.create(SessionId('smg-multi'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
+      const agent = await agentLoop.create(SessionId('smg-multi'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
 
       agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }));
       await agent.whenIdle();
@@ -166,6 +170,7 @@ describe('small-model-guidance composition', () => {
     const ctx = new Context();
     await ctx.plugin(LlmRuntime);
     await ctx.plugin(SessionStore);
+    await ctx.plugin(SessionProjectionRegistry);
     await ctx.plugin(SystemPrompt);
     await ctx.plugin(AgentRegistry);
     await ctx.plugin(ToolRuntime);
@@ -174,7 +179,7 @@ describe('small-model-guidance composition', () => {
     ctx.llm.registerAdapter(['mock'], adapter);
     try {
       const agentLoop = ctx.get('agentLoop') as InstanceType<typeof AgentLoop>;
-      const agent = agentLoop.create(SessionId('smg-baseline'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
+      const agent = await agentLoop.create(SessionId('smg-baseline'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
 
       agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }));
       await agent.whenIdle();
@@ -194,6 +199,7 @@ describe('small-model-guidance composition', () => {
     const ctx = new Context();
     await ctx.plugin(LlmRuntime);
     await ctx.plugin(SessionStore);
+    await ctx.plugin(SessionProjectionRegistry);
     await ctx.plugin(SystemPrompt);
     await ctx.plugin(AgentRegistry);
     await ctx.plugin(ToolRuntime);
@@ -202,7 +208,7 @@ describe('small-model-guidance composition', () => {
     ctx.llm.registerAdapter(['mock'], adapter);
     try {
       const agentLoop = ctx.get('agentLoop') as InstanceType<typeof AgentLoop>;
-      const agent = agentLoop.create(SessionId('smg-nobaseline'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
+      const agent = await agentLoop.create(SessionId('smg-nobaseline'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
 
       agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }));
       await agent.whenIdle();
@@ -222,6 +228,7 @@ describe('small-model-guidance composition', () => {
     const ctx = new Context();
     await ctx.plugin(LlmRuntime);
     await ctx.plugin(SessionStore);
+    await ctx.plugin(SessionProjectionRegistry);
     await ctx.plugin(SystemPrompt);
     await ctx.plugin(AgentRegistry);
     await ctx.plugin(ToolRuntime);
@@ -232,7 +239,7 @@ describe('small-model-guidance composition', () => {
     ctx.llm.registerAdapter(['mock'], adapter);
     try {
       const agentLoop = ctx.get('agentLoop') as InstanceType<typeof AgentLoop>;
-      const agent = agentLoop.create(SessionId('smg-copy'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
+      const agent = await agentLoop.create(SessionId('smg-copy'), { provider: 'mock', model: 'qwen3.8-27b' }, { cwd: process.cwd() });
 
       agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }));
       await agent.whenIdle();

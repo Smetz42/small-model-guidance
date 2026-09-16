@@ -1,2 +1,5 @@
 allowBuilds:
   esbuild: true
+# This plugin deliberately consumes same-day dsh prereleases; the release-age
+# gate fights every bump, so it is disabled rather than list-maintained.
+minimumReleaseAge: 0
