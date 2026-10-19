@@ -13,7 +13,7 @@ The system-prompt section a matching guidance binding contributes, ordered just 
 _Avoid_: injection, context, note
 
 **Baseline binding**:
-The shipped, snapshot-pinned guidance binding enabled by default; it binds the qwen3.8-27b model id with no route pin and is the proven-value template for operators.
+The shipped, snapshot-pinned guidance binding enabled by default; it binds the qwen3.8-27b and GLM-5.3-Flash model ids with no route pin and is the proven-value template for operators.
 _Avoid_: default binding, preset
 
 **Runtime context**:

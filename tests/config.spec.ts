@@ -38,13 +38,13 @@ describe('baseline binding', () => {
     const cfg = parseGuidanceConfig({ bindings: [{ models: ['qwen3.8-27b'], text: 'USER' }] });
     expect(cfg.includeBaseline).toBe(true);
     const resolved = resolveBindings(cfg);
-    expect(resolved[0]).toEqual({ models: ['qwen3.8-27b'], text: BASELINE_TEXT });
+    expect(resolved[0]).toEqual({ models: ['qwen3.8-27b', 'hf:zai-org/GLM-5.3-Flash'], text: BASELINE_TEXT });
     expect(resolved[1]).toEqual({ models: ['qwen3.8-27b'], text: 'USER' });
   });
 
   it('ships the baseline without a route pin', () => {
     expect(BASELINE_BINDING.route).toBeUndefined();
-    expect(BASELINE_BINDING.models).toEqual(['qwen3.8-27b']);
+    expect(BASELINE_BINDING.models).toEqual(['qwen3.8-27b', 'hf:zai-org/GLM-5.3-Flash']);
   });
 
   it('drops the baseline on includeBaseline: false while keeping operator bindings', () => {

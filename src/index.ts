@@ -137,7 +137,7 @@ function reconcileSections(bindings: GuidanceBinding[], registered: WeakMap<obje
  * puts the sections in place before the agent's first assemble. The section
  * effects are owned by the agent's scope, so they unwind with the agent.
  */
-export function createAgentCreatedHandler(bindings: GuidanceBinding[], registered: WeakMap<object, RegisteredSections> = new WeakMap()): (payload: { agent: GuidanceAgent }) => void {
+export function createAgentCreatedHandler(bindings: GuidanceBinding[], registered: WeakMap<object, RegisteredSections> = new WeakMap()): (payload: { agent: GuidanceAgent }) => undefined {
   return ({ agent }) => {
     reconcileSections(bindings, registered, agent);
   };
@@ -200,7 +200,10 @@ export function apply(ctx: Context, config: Config): void {
   // up; the agent/created listener re-checks for adapters that register later.
   surfaceUnknownPins();
   const registered = new WeakMap<object, RegisteredSections>();
-  ctx.on('agent/created', () => surfaceUnknownPins());
+  ctx.on('agent/created', () => {
+    surfaceUnknownPins();
+    return undefined;
+  });
   ctx.on('agent/created', createAgentCreatedHandler(bindings, registered));
   ctx.on('agent/pre-step', createPreStepHandler(bindings, registered));
 }

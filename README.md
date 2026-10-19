@@ -1,6 +1,6 @@
 # small-model-guidance
 
-Model-scoped guidance sections for the DeepSeek Harness system prompt — a standalone DSH plugin bundle. When the serving route or model matches a configured **guidance binding**, the plugin contributes an agent-scoped **guidance section** to the system prompt; a shipped, snapshot-pinned **baseline binding** covers the qwen3.8-27b tool-call leak out of the box.
+Model-scoped guidance sections for the DeepSeek Harness system prompt — a standalone DSH plugin bundle. When the serving route or model matches a configured **guidance binding**, the plugin contributes an agent-scoped **guidance section** to the system prompt; a shipped, snapshot-pinned **baseline binding** covers the qwen3.8-27b and GLM-5.3-Flash tool-call leak out of the box.
 
 **Status:** the approved ticket chain lives in the repo's GitHub Issues. Working agreements in [AGENTS.md](AGENTS.md); vocabulary in [CONTEXT.md](CONTEXT.md); design rationale in [docs/agents/design-notes.md](docs/agents/design-notes.md).
 
@@ -16,7 +16,7 @@ Verified against the real install path (dsh 0.1.1-rc.2, pnpm 11.7):
 2. A git-hosted bundle builds on install through its `prepare` script; pnpm blocks that build until the package is allowlisted. Follow the exact `allowBuilds` key pnpm prints: add it under `allowBuilds` in the profile's `pnpm-workspace.yaml`, then re-run the add.
 3. The CLI reconciles the profile's `dsh.profile.bundles` layer list, and the installed bundle's `cordis.patch.yml` mounts the plugin.
 
-Zero config then works: the shipped baseline binding injects the qwen3.8-27b run_code tool-call protocol guidance (see `src/config.ts` `BASELINE_TEXT`, pinned verbatim by tests). npm publishing stays a deliberate later act; once published, `dsh plugin --profile <name> add small-model-guidance` resolves from the registry.
+Zero config then works: the shipped baseline binding injects the run_code tool-call protocol guidance for qwen3.8-27b and GLM-5.3-Flash (see `src/config.ts` `BASELINE_TEXT`, pinned verbatim by tests). npm publishing stays a deliberate later act; once published, `dsh plugin --profile <name> add small-model-guidance` resolves from the registry.
 
 ## Model experience
 
@@ -33,7 +33,7 @@ Zero config then works: the shipped baseline binding injects the qwen3.8-27b run
 
 ```yaml
 small-model-guidance:
-  includeBaseline: true   # shipped qwen3.8-27b baseline binding; orders before yours
+  includeBaseline: true   # shipped baseline binding (qwen3.8-27b, GLM-5.3-Flash); orders before yours
   bindings:
     - models: [qwen3.8-27b]     # exact model ids; one text serves all listed ids
       # route: gumdrop          # optional provider-route pin; omit to follow the model

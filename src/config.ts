@@ -16,7 +16,8 @@ export interface Config {
   bindings: GuidanceBinding[];
   /**
    * Whether the shipped baseline binding set is active. Default true: a
-   * zero-config install carries the qwen3.8-27b run_code guidance.
+   * zero-config install carries the baseline run_code guidance for
+     * qwen3.8-27b and hf:zai-org/GLM-5.3-Flash.
    */
   includeBaseline?: boolean;
 }
@@ -28,10 +29,10 @@ const BindingSchema = z.object({
 });
 
 /** Structural schema for operator configuration; semantic checks live in {@link parseGuidanceConfig}. */
-export const Config: z<Config> = z.object({
+export const Config: z<{ bindings?: GuidanceBinding[]; includeBaseline?: boolean }, Config> = z.object({
   bindings: z.array(BindingSchema).default([]),
   includeBaseline: z.boolean().default(true),
-});
+}) as z<{ bindings?: GuidanceBinding[]; includeBaseline?: boolean }, Config>;
 
 /**
  * The shipped baseline guidance text: the run_code tool-call protocol for
@@ -44,12 +45,13 @@ export const Config: z<Config> = z.object({
 export const BASELINE_TEXT = 'Tool-call protocol: in this harness the only directly callable tool is run_code. Never emit a tool-call block naming any other tool: that block is not executed \u2014 it is demoted to plain assistant text, the turn ends with no result and no error, and the raw wrapper markup sits visible in your message (a silently dead turn). Never retry that shape. Do all tool work inside run_code programs: pass code (an async function body) and description (a short active-voice summary), and call other tools as await tools.<name>(args) inside the program. Several called tools require a description argument in their args (bash, edit, workflow, and the subagent surfaces): a call rejected with missing required property "description" is an arguments bug, not a harness fault \u2014 re-issue the same call with the description added. Wrap each await tools call in try/catch and return a structured error object on failure instead of throwing. The program must complete with a lossless JSON value: no undefined fields in the returned value \u2014 sanitize with return JSON.parse(JSON.stringify(out)) and map optional fields with ?? null. Only what you return or console.log reaches the conversation: curate output by slicing long strings and projecting large results to compact fields. If a turn ever ends with raw tool-call markup visible in your message, re-issue the identical work once as a run_code program.';
 
 /**
- * The shipped baseline binding: qwen3.8-27b with no route pin (a published
+ * The shipped baseline binding: qwen3.8-27b and hf:zai-org/GLM-5.3-Flash
+ * with no route pin (a published
  * artifact carries no deployment-local route names), ordered before operator
  * bindings.
  */
 export const BASELINE_BINDING: GuidanceBinding = {
-  models: ['qwen3.8-27b'],
+  models: ['qwen3.8-27b', 'hf:zai-org/GLM-5.3-Flash'],
   text: BASELINE_TEXT,
 };
 
